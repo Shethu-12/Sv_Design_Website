@@ -1,0 +1,4 @@
+import {ArrowUpRight} from 'lucide-react';
+import {imageUrl} from '../lib/api';
+export type Project={_id:string;title:string;slug:string;category:string;location:string;description:string;images:{url:string;alt?:string;isCover?:boolean}[];videos:string[];featured:boolean;published:boolean};
+export function ProjectCard({project,onClick}:{project:Project;onClick?:()=>void}){const cover=project.images?.find(i=>i.isCover)?.url||project.images?.[0]?.url;return <button className="project-card" onClick={onClick}><div className="project-image">{cover&&<img src={imageUrl(cover)} alt={project.title} loading="lazy"/>}<span className="project-arrow"><ArrowUpRight/></span></div><div className="project-meta"><span>{project.category} {project.location&&`· ${project.location}`}</span><h3>{project.title}</h3></div></button>}
