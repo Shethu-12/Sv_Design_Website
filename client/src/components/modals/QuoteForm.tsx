@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { enquiriesApi } from '../../lib/api';
 import { LoadingSpinner } from './LoadingSpinner';
 
-export type QuoteSource = 'lead_gate_modal' | 'navbar_modal' | 'service_page';
+export type QuoteSource = 'lead_gate_modal' | 'navbar_modal' | 'service_page' | 'contact_page';
 type Values = { name: string; phone: string; email: string; service: string; location: string; message: string };
 type Errors = Partial<Record<keyof Values, string>>;
 type QuoteFormProps = { source: QuoteSource; defaultService?: string; onSuccess: () => void };

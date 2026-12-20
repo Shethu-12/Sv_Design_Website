@@ -24,3 +24,16 @@ export const enquiriesApi = {
   submitEnquiry: (values: { name: string; phone: string; email: string; service: string; location: string; message: string; source: string }) =>
     api('/enquiries', { method: 'POST', body: JSON.stringify(values) }),
 };
+
+export type MediaAsset = { _id: string; url: string; key: string; folder: string; originalSize: number; compressedSize: number; isHero: boolean; heroOrder: number };
+export const mediaApi = {
+  uploadImages: (files: File[], folder: string) => {
+    const body = new FormData();
+    body.append('folder', folder);
+    files.forEach(file => body.append('images', file));
+    return api<MediaAsset[]>('/media/upload', { method: 'POST', body });
+  },
+  list: (folder?: string) => api<MediaAsset[]>(`/media${folder ? `?folder=${encodeURIComponent(folder)}` : ''}`),
+  delete: (id: string) => api(`/media/${id}`, { method: 'DELETE' }),
+  toggleHero: (id: string, isHero: boolean) => api<MediaAsset>(`/media/${id}/hero`, { method: 'PATCH', body: JSON.stringify({ isHero }) }),
+};
