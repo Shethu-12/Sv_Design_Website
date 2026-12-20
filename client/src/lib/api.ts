@@ -1,12 +1,22 @@
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 export const getToken = () => localStorage.getItem('sv_token') || '';
 export async function api<T=any>(path:string, options:RequestInit = {}):Promise<T> {
   const headers = new Headers(options.headers || {});
   if (!(options.body instanceof FormData)) headers.set('Content-Type','application/json');
   if (getToken()) headers.set('Authorization',`Bearer ${getToken()}`);
-  const response = await fetch(`${API}${path}`,{...options,headers});
+  let response: Response;
+  try {
+    response = await fetch(`${API}${path}`,{...options,headers});
+  } catch {
+    throw new Error('The API is unavailable. Check that the backend and database are running, then try again.');
+  }
   const data = await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(data.message || 'Something went wrong.');
+  const isProjectCollection = path.split('?')[0] === '/projects' &&
+    (!options.method || options.method.toUpperCase() === 'GET');
+  if (isProjectCollection && !Array.isArray(data)) {
+    return (Array.isArray(data.items) ? data.items : Array.isArray(data.projects) ? data.projects : []) as T;
+  }
   return data as T;
 }
-export const imageUrl = (url?:string) => !url ? '' : url.startsWith('http') ? url : `${API.replace('/api','')}${url}`;
+export const imageUrl = (url?:string) => !url ? '' : url.startsWith('http') ? url : `${API.replace(/\/api\/?$/, '')}${url}`;
