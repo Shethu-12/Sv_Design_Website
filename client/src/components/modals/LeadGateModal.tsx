@@ -14,8 +14,12 @@ export function LeadGateModal() {
   const delaySeconds = Math.min(15, Math.max(10, Number.isFinite(configuredDelay) ? configuredDelay : 12));
 
   useEffect(() => {
-    // A submission unlocks this visit only. A refresh or a later visit starts a fresh gate timer.
     if (isAdminRoute || !settingsReady || triggeredRef.current) return;
+    if (localStorage.getItem('sv_quote_submitted') === 'true') {
+      const submittedAt = Date.parse(localStorage.getItem('sv_quote_submitted_at') || '');
+      const cooldownMs = 60 * 60 * 1000;
+      if (Number.isFinite(submittedAt) && Date.now() - submittedAt < cooldownMs) return;
+    }
     const start = () => {
       if (triggeredRef.current || timerRef.current !== null) return;
       timerRef.current = window.setTimeout(() => {
