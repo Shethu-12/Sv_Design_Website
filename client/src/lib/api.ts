@@ -20,3 +20,7 @@ export async function api<T=any>(path:string, options:RequestInit = {}):Promise<
   return data as T;
 }
 export const imageUrl = (url?:string) => !url ? '' : url.startsWith('http') ? url : `${API.replace(/\/api\/?$/, '')}${url}`;
+export const enquiriesApi = {
+  submitEnquiry: (values: { name: string; phone: string; email: string; service: string; location: string; message: string; source: string }) =>
+    api('/enquiries', { method: 'POST', body: JSON.stringify(values) }),
+};
